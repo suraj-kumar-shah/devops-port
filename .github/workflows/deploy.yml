@@ -9,23 +9,23 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout Code
+    - name: Checkout code
       uses: actions/checkout@v4
 
-    - name: Build Docker Image
+    - name: Build Docker image
       run: docker build -t my-website .
 
-    - name: Save Docker Image
+    - name: Save Docker image
       run: docker save my-website > website.tar
 
-    - name: Copy Image to EC2
+    - name: Copy image to EC2
       uses: appleboy/scp-action@v0.1.7
       with:
         host: ${{ secrets.EC2_HOST }}
         username: ${{ secrets.EC2_USER }}
         key: ${{ secrets.EC2_KEY }}
         source: "website.tar"
-        target: "/home/ec2-user"
+        target: "/home/ec2-user/"
 
     - name: Deploy on EC2
       uses: appleboy/ssh-action@v1.0.3
@@ -34,7 +34,7 @@ jobs:
         username: ${{ secrets.EC2_USER }}
         key: ${{ secrets.EC2_KEY }}
         script: |
-          docker load < website.tar
+          docker load < /home/ec2-user/website.tar
           docker stop website || true
           docker rm website || true
-          docker run -d -p 80:80 --name website my-website
+          docker run -d -p 8080:80 --name website my-website
